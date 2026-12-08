@@ -11,8 +11,18 @@ Java 21, Spring Boot 3.5.8, Spring Web/Security/Data JPA, PostgreSQL, Flyway, Re
 1. Install Java 21 and Docker.
 2. Copy `.env.example` to `.env` and replace development credentials if required.
 3. Start dependencies: `docker compose up -d postgres redis`.
-4. Run: `./mvnw spring-boot:run`.
-5. Check `GET http://localhost:8080/api/v1/health`, `GET /api/v1/version`, and `GET /swagger-ui.html`.
+4. Export the variables before running outside Compose: `set -a; source .env; set +a`.
+5. Run: `./mvnw spring-boot:run`.
+6. Check `GET http://localhost:8080/api/v1/health`, `GET /api/v1/version`, and `GET /swagger-ui.html`.
+
+The default development database is `pos`, with username `pos` and password `change-me` when started through Compose. If using an existing local PostgreSQL instead of Compose, create the matching role and database first:
+
+```sql
+CREATE ROLE pos LOGIN PASSWORD 'change-me';
+CREATE DATABASE pos OWNER pos;
+```
+
+Alternatively, point `DB_URL`, `DB_USERNAME`, and `DB_PASSWORD` at an existing PostgreSQL role. A startup error such as `FATAL: role "pos" does not exist` means PostgreSQL was reachable but the configured role has not been created; Flyway cannot run until credentials are valid.
 
 Run verification with `./mvnw clean verify`. The default schema policy is Flyway migrations plus `hibernate.ddl-auto=validate`; production secrets must be supplied through environment variables or a secret manager.
 
