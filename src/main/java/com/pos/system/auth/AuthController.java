@@ -12,6 +12,7 @@ import java.util.UUID;
 import com.pos.system.common.api.ApiResponse;
 import org.slf4j.MDC;
 import com.pos.system.common.api.RequestIdFilter;
+import com.pos.system.business.BusinessDtos;
 
 @RestController @RequestMapping("/api/v1/auth")
 public class AuthController {
@@ -30,4 +31,5 @@ public class AuthController {
     @PreAuthorize("isAuthenticated") @PostMapping("/logout-all") public ApiResponse<AuthDtos.MessageResponse> logoutAll(@AuthenticationPrincipal Jwt jwt){auth.logoutAll(id(jwt));return ApiResponse.of(new AuthDtos.MessageResponse("All sessions revoked."),requestId());}
     @PreAuthorize("isAuthenticated") @GetMapping("/sessions") public ApiResponse<List<AuthDtos.SessionResponse>> sessions(@AuthenticationPrincipal Jwt jwt){return ApiResponse.of(auth.sessions(id(jwt),UUID.fromString(jwt.getClaimAsString("sid"))),requestId());}
     @PreAuthorize("isAuthenticated") @DeleteMapping("/sessions/{sessionId}") public ApiResponse<AuthDtos.MessageResponse> revoke(@AuthenticationPrincipal Jwt jwt,@PathVariable UUID sessionId){auth.revokeSession(id(jwt),sessionId);return ApiResponse.of(new AuthDtos.MessageResponse("Session revoked."),requestId());}
+    @PreAuthorize("isAuthenticated") @PostMapping("/switch-tenant") public ApiResponse<AuthDtos.TokenResponse> switchTenant(@AuthenticationPrincipal Jwt jwt,@Valid @RequestBody BusinessDtos.TenantSwitchRequest r){return ApiResponse.of(auth.switchTenant(id(jwt),UUID.fromString(jwt.getClaimAsString("sid")),r.businessId()),requestId());}
 }
