@@ -1,0 +1,7 @@
+target/
+.env
+.idea/
+*.iml
+.DS_Store
+.mvn/wrapper/apache-maven-*/
+.mvn/wrapper/apache-maven.zip

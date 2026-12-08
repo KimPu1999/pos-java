@@ -1,0 +1,3 @@
+package com.pos.system.auth;
+import org.springframework.jdbc.core.JdbcTemplate; import org.springframework.stereotype.Service; import java.util.UUID; import org.slf4j.MDC; import com.pos.system.common.api.RequestIdFilter;
+@Service public class SecurityEventService { private final JdbcTemplate jdbc; public SecurityEventService(JdbcTemplate jdbc){this.jdbc=jdbc;} public void record(UUID actor, UUID target, String type, String result, String ip){jdbc.update("INSERT INTO security_events(actor_id,target_user_id,event_type,result,request_id,client_ip) VALUES (?,?,?,?,?,?)",actor,target,type,result,MDC.get(RequestIdFilter.MDC_KEY),ip);} }
